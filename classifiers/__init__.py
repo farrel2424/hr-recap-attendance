@@ -13,6 +13,9 @@ Flow (Urutan Prioritas):
   2. att_result = "Normal (Offsite)" DAN kolom Offsite(Hour) ≠ "--" / kosong
        → WFS                                                   ["WFS"]
 
+  2.1. leave_app mengandung "外出" DAN att_result = "Normal（Correction of missed punch）" / "Normal（Correction of missed punch、Offsite）"
+       → WFS                                                   ["WFS"]
+
   3. Shift = Rest / Not scheduled / kosong / "--"
        → dilewati (None)
 
@@ -153,6 +156,14 @@ def classify(
     if att_str in _ATT_WFS and not is_dash_or_empty(offsite_hour):
         return _classify_wfs()
 
+    # ── 2.1. WFS — Perbaikan missed punch dengan izin Keluar (外出) ─────────────────
+    #   Jika leave_app mengandung "外出" dan att_result bernilai "Normal（Correction of missed punch）"
+    #   atau "Normal（Correction of missed punch、Offsite）".
+    _leave_str = str(leave_app).strip() if leave_app is not None else ""
+    _ATT_WFS_CORR = {"Normal（Correction of missed punch）", "Normal（Correction of missed punch、Offsite）"}
+    if "外出" in _leave_str and att_str in _ATT_WFS_CORR:
+        return _classify_wfs()
+
     # ── 3. Lewati shift Rest / Not scheduled / kosong ───────────────────────
     # ── 2.5. "Calculating" — att_result belum final, cek kolom leave ────────
     # Dijalankan SEBELUM skip-shift agar shift Rest/kosong pun bisa
@@ -190,6 +201,10 @@ def classify(
             return pl_result
         # WFS: offsite_hour terisi
         if not is_dash_or_empty(offsite_hour):
+            return _classify_wfs()
+        # WFS: leave_app mengandung "外出" (mencakup "外出", "外出+加班", "外出+补卡申请")
+        _leave_calc = str(leave_app).strip() if leave_app is not None else ""
+        if "外出" in _leave_calc:
             return _classify_wfs()
         # Tidak ada kolom leave yang cocok → belum bisa diklasifikasi
         return None
@@ -287,7 +302,15 @@ def classify(
     if att_str in S_ATT_RESULTS:
         return _classify_normal()   # returns ["S"]
 
-    # ── 16. Tidak diklasifikasi ──────────────────────────────────────────────
+    # ── 16. WFS via Leave & Overtime Application ─────────────────────────────
+    #   Dipicu jika leave_app mengandung "外出".
+    #   Mencakup semua kombinasi: "外出" saja, "外出"+"加班", "外出"+"补卡申请".
+    #   Ditempatkan SETELAH seluruh cek lain — prioritas paling rendah.
+    _leave_str = str(leave_app).strip() if leave_app is not None else ""
+    if "外出" in _leave_str:
+        return _classify_wfs()
+
+    # ── 17. Tidak diklasifikasi ──────────────────────────────────────────────
     return None
 
 
@@ -329,7 +352,7 @@ def classify_str(
         duration_late=duration_late,
         duration_early=duration_early,
         wfh_count=wfh_count,
-        offsite_hour=offsite_hour,          # ← TAMBAHKAN INI
+        offsite_hour=offsite_hour,         
         missed_punch_count=missed_punch_count,
         hl_count=hl_count,
         ml_count=ml_count,
@@ -341,4 +364,4 @@ def classify_str(
     
     if result is None:
         return None
-    return "|".join(result)  # [] → "" (empty string, disimpan ke DB sebagai bukan NULL)
+    return "|".join(result) 
