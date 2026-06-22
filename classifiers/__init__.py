@@ -69,6 +69,7 @@ from .ul           import classify as _classify_ul
 from .wfa          import classify as _classify_wfa
 from .wfs          import classify as _classify_wfs
 from .hl           import classify as _classify_hl
+from .hfl          import classify as _classify_hfl
 from .ml           import classify as _classify_ml
 from .wml          import classify as _classify_wml
 from .ot           import classify as _classify_ot
@@ -112,6 +113,7 @@ def classify(
     offsite_hour=None,    # Kolom "Offsite(Hour)"
     missed_punch_count=None, # Kolom "Number of missed punches(Count)"
     hl_count=None,           # Kolom "HL-Happy(Marry)-婚假(Day(s))"
+    hfl_count=None,          # Kolom "HFL-Happy/Funeral(Day(s))"
     ml_count=None,           # Kolom "ML-MaternityLeave-产假(Day(s))"
     wml_count=None,          # Kolom "WML-WifeMater-妻产假(Day(s))"
     ot_count=None,           # Kolom "OT - Others - 其他(Day(s))"
@@ -184,6 +186,9 @@ def classify(
         hl_result = _classify_hl(hl_count)
         if hl_result:
             return hl_result
+        hfl_result = _classify_hfl(hfl_count)
+        if hfl_result:
+            return hfl_result
         ml_result = _classify_ml(ml_count)
         if ml_result:
             return ml_result
@@ -255,10 +260,13 @@ def classify(
     if hl_result:
         return hl_result
 
+    # ── 9.5. HFL — Cuti Happy/Funeral ─────────────────────────────────────
+    hfl_result = _classify_hfl(hfl_count)
+    if hfl_result:
+        return hfl_result
+
     # ── 10. ML — Cuti Melahirkan ─────────────────────────────────────────────
     ml_result = _classify_ml(ml_count)
-    if ml_result:
-        return ml_result
 
     # ── 11. WML — Cuti Istri Melahirkan ─────────────────────────────────────
     wml_result = _classify_wml(wml_count)
@@ -330,6 +338,7 @@ def classify_str(
     offsite_hour=None,
     missed_punch_count=None,
     hl_count=None,
+    hfl_count=None,
     ml_count=None,
     wml_count=None,
     ot_count=None,
@@ -355,6 +364,7 @@ def classify_str(
         offsite_hour=offsite_hour,         
         missed_punch_count=missed_punch_count,
         hl_count=hl_count,
+        hfl_count=hfl_count,
         ml_count=ml_count,
         wml_count=wml_count,
         ot_count=ot_count,

@@ -289,6 +289,7 @@ html, body, [class*="css"] { font-family: 'DM Sans', -apple-system, BlinkMacSyst
 .metric-off      { background: #f8fafc; border-left: 4px solid #94a3b8; }
 .metric-ul       { background: #f0fdfa; border-left: 4px solid #14b8a6; }
 .metric-hl       { background: #fffbeb; border-left: 4px solid #eab308; }
+.metric-hfl      { background: #fff5f0; border-left: 4px solid #d97706; }
 .metric-ml       { background: #f0fdf4; border-left: 4px solid #4ade80; }
 .metric-wml      { background: #f0f9ff; border-left: 4px solid #22d3ee; }
 .metric-ot       { background: #f8fafc; border-left: 4px solid #94a3b8; }
@@ -319,6 +320,7 @@ html, body, [class*="css"] { font-family: 'DM Sans', -apple-system, BlinkMacSyst
 .metric-off      .value { color: #64748b; }
 .metric-ul       .value { color: #0f766e; }
 .metric-hl       .value { color: #a16207; }
+.metric-hfl      .value { color: #b45309; }
 .metric-ml       .value { color: #15803d; }
 .metric-wml      .value { color: #0e7490; }
 .metric-ot       .value { color: #475569; }
@@ -441,6 +443,7 @@ def _find_wfh_col(df)           -> str | None: return _find_col(df, "WFH-WorkFro
 def _find_offsite_col(df)       -> str | None: return _find_col(df, "Offsite(Hour)")
 def _find_missed_punch_col(df)  -> str | None: return _find_col(df, "Number of missed punches")
 def _find_hl_col(df)            -> str | None: return _find_col(df, "HL-Happy")
+def _find_hfl_col(df)           -> str | None: return _find_col(df, "HFL-Happy")
 def _find_ml_col(df)            -> str | None: return _find_col(df, "ML-Maternity")
 def _find_wml_col(df)           -> str | None: return _find_col(df, "WML-WifeMater")
 def _find_ot_col(df)            -> str | None: return _find_col(df, "OT - Others")
@@ -479,6 +482,8 @@ _STATUS_ICON = {
     "K"      : "💊",
     "Off"    : "🏖️",
     "HL"     : "💍",
+    "HFL"    : "🕊️",
+    "1/2 HFL": "🕯️",
     "ML"     : "🤱",
     "WML"    : "👶",
     "OT"     : "📝",
@@ -518,6 +523,8 @@ _LABEL_MAP = {
     "Late":    "L",
     "S":       "S",
     "HL":      "HL",
+    "HFL":     "HFL",
+    "1/2 HFL": "0,5HFL",
     "ML":      "ML",
     "WML":     "WML",
     "OT":      "OT",
@@ -544,6 +551,8 @@ _CELL_FILL: dict[str, PatternFill] = {
     "K":      PatternFill("solid", fgColor="F4CCCC"),  # merah muda  — Sakit dengan surat
     "DW":     PatternFill("solid", fgColor="EA9999"),  # merah       — Absence / tidak hadir
     "HL":     PatternFill("solid", fgColor="FFE599"),  # kuning emas  — cuti pernikahan
+    "HFL":    PatternFill("solid", fgColor="E6B8A2"),  # oranye coklat muda — cuti pernikahan/duka
+    "0,5HFL": PatternFill("solid", fgColor="F4CCBB"),  # oranye muda  — half HFL
     "ML":     PatternFill("solid", fgColor="B6D7A8"),  # hijau sedang — cuti melahirkan
     "WML":    PatternFill("solid", fgColor="A2C4C9"),  # teal         — cuti istri melahirkan
     "OT":     PatternFill("solid", fgColor="D9D9D9"),  # abu-abu
@@ -622,6 +631,7 @@ def get_employee_daily(file_bytes, account):
     offsite_col     = _find_offsite_col(df_emp)
     missed_punch_col  = _find_missed_punch_col(df_emp)
     hl_col            = _find_hl_col(df_emp)
+    hfl_col           = _find_hfl_col(df_emp)
     ml_col            = _find_ml_col(df_emp)
     wml_col           = _find_wml_col(df_emp)
     ot_col            = _find_ot_col(df_emp)
@@ -667,6 +677,7 @@ def get_employee_daily(file_bytes, account):
     _ge_offsite  = df_emp[offsite_col].tolist()      if offsite_col      else [None] * _n_ge
     _ge_missed   = df_emp[missed_punch_col].tolist() if missed_punch_col else [None] * _n_ge
     _ge_hl       = df_emp[hl_col].tolist()           if hl_col           else [None] * _n_ge
+    _ge_hfl      = df_emp[hfl_col].tolist()          if hfl_col          else [None] * _n_ge
     _ge_ml       = df_emp[ml_col].tolist()           if ml_col           else [None] * _n_ge
     _ge_wml      = df_emp[wml_col].tolist()          if wml_col          else [None] * _n_ge
     _ge_ot       = df_emp[ot_col].tolist()           if ot_col           else [None] * _n_ge
@@ -694,6 +705,7 @@ def get_employee_daily(file_bytes, account):
             offsite_hour=_ge_offsite[i],
             missed_punch_count=_ge_missed[i],
             hl_count=_ge_hl[i],
+            hfl_count=_ge_hfl[i],
             ml_count=_ge_ml[i],
             wml_count=_ge_wml[i],
             ot_count=_ge_ot[i],
@@ -810,6 +822,7 @@ def get_all_daily_for_calendar(file_bytes):
     missed_punch_col  = _find_missed_punch_col(df_all)
 
     hl_col            = _find_hl_col(df_all)
+    hfl_col           = _find_hfl_col(df_all)
     ml_col            = _find_ml_col(df_all)
     wml_col           = _find_wml_col(df_all)
     ot_col            = _find_ot_col(df_all)
@@ -851,6 +864,7 @@ def get_all_daily_for_calendar(file_bytes):
     _gad_offsite = df_all[offsite_col].tolist()      if offsite_col      else [None] * _n_gad
     _gad_missed  = df_all[missed_punch_col].tolist() if missed_punch_col else [None] * _n_gad
     _gad_hl      = df_all[hl_col].tolist()           if hl_col           else [None] * _n_gad
+    _gad_hfl     = df_all[hfl_col].tolist()          if hfl_col          else [None] * _n_gad
     _gad_ml      = df_all[ml_col].tolist()           if ml_col           else [None] * _n_gad
     _gad_wml     = df_all[wml_col].tolist()          if wml_col          else [None] * _n_gad
     _gad_ot      = df_all[ot_col].tolist()           if ot_col           else [None] * _n_gad
@@ -872,6 +886,7 @@ def get_all_daily_for_calendar(file_bytes):
             offsite_hour=_gad_offsite[i],
             missed_punch_count=_gad_missed[i],
             hl_count=_gad_hl[i],
+            hfl_count=_gad_hfl[i],
             ml_count=_gad_ml[i],
             wml_count=_gad_wml[i],
             ot_count=_gad_ot[i],
@@ -1007,7 +1022,7 @@ def show_daily_detail(account, nama, rules, file_bytes=None, periode=None):
                 _ALL_STATUS_OPTS = [
                     "S", "Late", "1/2 UL", "UL", "AL", "1/2 AL",
                     "WFA", "1/2 WFA", "WFS", "DW", "K", "Off",
-                    "HL", "ML", "WML", "OT", "1/2 OT", "RL", "H", "PL", "None",
+                    "HL", "HFL", "1/2 HFL", "ML", "WML", "OT", "1/2 OT", "RL", "H", "PL", "None",
                 ]
                 st.markdown(    
                     '<div style="font-size:0.82rem;color:#64748b;margin-bottom:0.6rem;">'
@@ -1128,6 +1143,7 @@ def process_file(file_bytes):
     missed_punch_col = _find_missed_punch_col(df)
 
     hl_col           = _find_hl_col(df)
+    hfl_col          = _find_hfl_col(df)
     ml_col           = _find_ml_col(df)
     wml_col          = _find_wml_col(df)
     ot_col           = _find_ot_col(df)
@@ -1154,6 +1170,7 @@ def process_file(file_bytes):
     _pf_of   = df[offsite_col].tolist()      if offsite_col      else [None] * _n_pf
     _pf_mp   = df[missed_punch_col].tolist() if missed_punch_col else [None] * _n_pf
     _pf_hl   = df[hl_col].tolist()           if hl_col           else [None] * _n_pf
+    _pf_hfl  = df[hfl_col].tolist()          if hfl_col          else [None] * _n_pf
     _pf_ml   = df[ml_col].tolist()           if ml_col           else [None] * _n_pf
     _pf_wml  = df[wml_col].tolist()          if wml_col          else [None] * _n_pf
     _pf_ot   = df[ot_col].tolist()           if ot_col           else [None] * _n_pf
@@ -1167,14 +1184,13 @@ def process_file(file_bytes):
             duration_late=dl, duration_early=de,
             wfh_count=wf, offsite_hour=of_,
             missed_punch_count=mp,
-            hl_count=hl, ml_count=ml, wml_count=wm,
-            ot_count=ot, rl_count=rl,
+            hl_count=hl, hfl_count=hfl, ml_count=ml, wml_count=wm, ot_count=ot, rl_count=rl,
         )
-        for e, s, a, la, lv, ab, ks, al, ul, dl, de, wf, of_, mp, hl, ml, wm, ot, rl in zip(
+        for e, s, a, la, lv, ab, ks, al, ul, dl, de, wf, of_, mp, hl, hfl, ml, wm, ot, rl in zip(
             _pf_e, _pf_s, _pf_a, _pf_la, _pf_lv, _pf_ab,
             _pf_ks, _pf_al, _pf_ul, _pf_dl, _pf_de,
             _pf_wf, _pf_of, _pf_mp,
-            _pf_hl, _pf_ml, _pf_wml, _pf_ot, _pf_rl,
+            _pf_hl, _pf_hfl, _pf_ml, _pf_wml, _pf_ot, _pf_rl,
         )
     ]
 
@@ -1449,6 +1465,8 @@ OPTIONAL_COLS_DEF = [
     ("WFS",    "📍 WFS",         "Work From Offsite"),
     ("Off",    "🏖️ Off",         "Rest / Not scheduled"),
     ("HL",     "💍 HL",           "Cuti Pernikahan"),
+    ("HFL",    "🕊️ HFL",          "Cuti Pernikahan/Duka"),
+    ("1/2 HFL","🕯️ 1/2 HFL",      "Cuti Pernikahan/Duka setengah hari"),
     ("ML",     "🤱 ML",           "Cuti Melahirkan"),
     ("WML",    "👶 WML",          "Cuti Istri Melahirkan"),
     ("OT",     "📝 OT",           "Cuti Lainnya"),
@@ -1479,6 +1497,8 @@ COL_CONFIG_ALL = {
     "WFS"     : st.column_config.NumberColumn("📍 WFS",        format="%d", width="small"),
     "Off"     : st.column_config.NumberColumn("🏖️ Off",        format="%d", width="small"),
     "HL"      : st.column_config.NumberColumn("💍 HL",          format="%d", width="small"),
+    "HFL"     : st.column_config.NumberColumn("🕊️ HFL",         format="%d", width="small"),
+    "1/2 HFL" : st.column_config.NumberColumn("🕯️ 1/2 HFL",     format="%d", width="small"),
     "ML"      : st.column_config.NumberColumn("🤱 ML",          format="%d", width="small"),
     "WML"     : st.column_config.NumberColumn("👶 WML",         format="%d", width="small"),
     "OT"      : st.column_config.NumberColumn("📝 OT",          format="%d", width="small"),
@@ -2712,6 +2732,7 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
             _offsite_col      = _find_offsite_col(df_raw)
             _missed_punch_col = _find_missed_punch_col(df_raw)
             _hl_col           = _find_hl_col(df_raw)
+            _hfl_col          = _find_hfl_col(df_raw)
             _ml_col           = _find_ml_col(df_raw)
             _wml_col          = _find_wml_col(df_raw)
             _ot_col           = _find_ot_col(df_raw)
@@ -2734,6 +2755,7 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
                     offsite_hour=r.get(_offsite_col)         if _offsite_col      else None,
                     missed_punch_count=r.get(_missed_punch_col) if _missed_punch_col else None,
                     hl_count=r.get(_hl_col)                  if _hl_col           else None,
+                    hfl_count=r.get(_hfl_col)                 if _hfl_col          else None,
                     ml_count=r.get(_ml_col)                  if _ml_col           else None,
                     wml_count=r.get(_wml_col)                if _wml_col          else None,
                     ot_count=r.get(_ot_col)                  if _ot_col           else None,
@@ -2813,11 +2835,13 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
             "half_wfa": "1/2 WFA",
             "wfs": "WFS",
             "dw": "DW", "k_sick": "K", "off_count": "Off",
-            "hl": "HL", "ml": "ML", "wml": "WML", "ot": "OT", "half_ot":"1/2 OT", "rl": "RL", "h_count": "H", "pl_count": "PL",
+            "hl": "HL", "hfl": "HFL", "half_hfl": "1/2 HFL", "ml": "ML",
+            "wml": "WML", "ot": "OT", "half_ot":"1/2 OT",
+            "rl": "RL", "h_count": "H", "pl_count": "PL",
         })
         for col in ["S", "Late", "1/2 UL", "UL", "AL", "1/2 AL",
                     "WFA", "1/2 WFA", "WFS", "DW", "K", "Off",
-                    "HL", "ML", "WML", "OT", "1/2 OT", "RL","H","PL"]:
+                    "HL", "HFL", "1/2 HFL", "ML", "WML", "OT", "1/2 OT", "RL","H","PL"]:
             if col not in df_result.columns:
                 df_result[col] = 0
         file_bytes = None
@@ -2854,6 +2878,8 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
     total_ks   = int(df_result["K"].sum())
     total_off  = int(df_result["Off"].sum())
     total_hl   = int(df_result["HL"].sum())  if "HL"  in df_result.columns else 0
+    total_hfl  = int(df_result["HFL"].sum())    if "HFL"     in df_result.columns else 0
+    total_hhfl = int(df_result["1/2 HFL"].sum()) if "1/2 HFL" in df_result.columns else 0
     total_ml   = int(df_result["ML"].sum())  if "ML"  in df_result.columns else 0
     total_wml  = int(df_result["WML"].sum()) if "WML" in df_result.columns else 0
     total_ot   = int(df_result["OT"].sum())    if "OT"     in df_result.columns else 0
@@ -2957,6 +2983,16 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
     <div class="label"><span>💍</span> HL</div>
     <div class="value">{total_hl:,}</div>
     <div class="sub">Cuti Pernikahan</div>
+  </div>
+  <div class="metric-card metric-hfl">
+    <div class="label"><span>🕊️</span> HFL</div>
+    <div class="value">{total_hfl:,}</div>
+    <div class="sub">Cuti Happy/Duka</div>
+  </div>
+  <div class="metric-card metric-hfl">
+    <div class="label"><span>🕯️</span> 1/2 HFL</div>
+    <div class="value">{total_hhfl:,}</div>
+    <div class="sub">Cuti Happy/Duka ½ hari</div>
   </div>
   <div class="metric-card metric-ml">
     <div class="label"><span>🤱</span> ML</div>
@@ -3385,7 +3421,7 @@ if uploaded is not None or periode_dipilih != _NEW_PERIODE_SENTINEL:
                 _ALL_KLASIFIKASI_OPTS = [
                     "", "S", "Late", "1/2 UL", "UL", "AL", "1/2 AL",
                     "WFA", "1/2 WFA", "WFS", "DW", "K", "Off",
-                    "HL", "ML", "WML", "OT", "1/2 OT", "RL", "H",
+                    "HL", "HFL", "1/2 HFL", "ML", "WML", "OT", "1/2 OT", "RL", "H",
                 ]
 
                 # ── Rows: st.expander per karyawan ──────────────────────
